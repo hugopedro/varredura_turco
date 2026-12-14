@@ -7,5 +7,6 @@
   "min_text_length": 4,
   "agy_model": "",
   "agy_effort": "high",
-  "agy_timeout": "0s"
+  "agy_timeout": "0s",
+  "auto_git_push": false
 }

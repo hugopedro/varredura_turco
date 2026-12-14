@@ -15,7 +15,8 @@ Automação incremental em **1 clique** para coletar mensagens novas de um grupo
 - `kodu_radar.py`: coletor incremental Telethon + orquestrador do `agy` + checagem de URLs.
 - `rodar_kodu_radar.sh`: wrapper bash com trava de concorrência (`lockdir`) e modo `--gui` (Ghostty).
 - `prompt_para_fazer_a_limpa_turco.md`: prompt forense com regras anti-alucinação, glossário Turco → PT-BR e estrutura do relatório.
-- `config.example.json`: modelo de configuração do grupo, prompt e parâmetros do `agy`.
+- `relatorios/`: histórico versionado dos relatórios `.md` gerados (`YYYY-MM-DD_HH-MM-SS_novidades_e_metodos.md`).
+- `config.example.json`: modelo de configuração do grupo, prompt e parâmetros do `agy` (inclui `auto_git_push`).
 - `estado.example.json`: modelo de checkpoint inicial.
 - `.env.example`: modelo para `TELEGRAM_API_ID` e `TELEGRAM_API_HASH`.
 
@@ -52,7 +53,7 @@ Automação incremental em **1 clique** para coletar mensagens novas de um grupo
   ```bash
   ./rodar_kodu_radar.sh --dry-run
   ```
-- **Opções úteis:** `--no-ai`, `--since-id <ID>`, `--limit <N>`, `--model <MODELO>`, `--effort <NÍVEL>`, `--no-open`.
+- **Opções úteis:** `--no-ai`, `--since-id <ID>`, `--limit <N>`, `--model <MODELO>`, `--effort <NÍVEL>`, `--git-push`, `--no-open`.
 
 ## 🔒 Segurança
 

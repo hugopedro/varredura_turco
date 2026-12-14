@@ -22,6 +22,7 @@ BASE_DIR = Path(__file__).resolve().parent
 CONFIG_FILE = BASE_DIR / "config.json"
 STATE_FILE = BASE_DIR / "estado.json"
 RUNS_DIR = BASE_DIR / "runs"
+REPORTS_DIR = BASE_DIR / "relatorios"
 SESSION_PATH = BASE_DIR / "kodu_radar.session"
 TRUST_BIN = Path.home() / ".local" / "bin" / "agy-trust-dir"
 URL_REGEX = re.compile(r"https?://[^\s\)\]>\"'`]+")
@@ -324,6 +325,29 @@ def open_report(report_path: Path) -> None:
     )
 
 
+def push_report_to_git(archived_report: Path, run_stamp: str) -> None:
+    """Best-effort git add/commit/push for the archived markdown report."""
+    if not (BASE_DIR / ".git").exists() or not shutil.which("git"):
+        return
+    rel_path = archived_report.relative_to(BASE_DIR)
+    try:
+        subprocess.run(["git", "-C", str(BASE_DIR), "add", "--", str(rel_path)], check=True)
+        diff = subprocess.run(
+            ["git", "-C", str(BASE_DIR), "diff", "--cached", "--quiet", "--", str(rel_path)],
+            check=False,
+        )
+        if diff.returncode == 0:
+            return
+        subprocess.run(
+            ["git", "-C", str(BASE_DIR), "commit", "-m", f"docs(relatorios): adiciona varredura {run_stamp}"],
+            check=True,
+        )
+        subprocess.run(["git", "-C", str(BASE_DIR), "push"], check=True)
+        print(f"☁️  Relatório enviado ao GitHub: {rel_path}")
+    except subprocess.CalledProcessError as exc:
+        print(f"⚠️  Não foi possível enviar {rel_path} ao GitHub agora: {exc}", file=sys.stderr)
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Varredura incremental do grupo Kodu (Telegram) + relatório via agy.")
     parser.add_argument("--since-id", type=int, help="Sobrescrever o ID da última mensagem lida.")
@@ -332,6 +356,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--dry-run", action="store_true", help="Mostrar quantas mensagens novas existem sem gravar estado.")
     parser.add_argument("--model", type=str, help="Sobrescrever modelo do agy.")
     parser.add_argument("--effort", type=str, help="Sobrescrever esforço do agy (low|medium|high|xhigh|max).")
+    parser.add_argument("--git-push", action="store_true", help="Fazer commit e push do relatório arquivado em relatorios/.")
     parser.add_argument("--no-open", action="store_true", help="Não abrir o relatório automaticamente ao final.")
     return parser.parse_args()
 
@@ -429,6 +454,10 @@ def main() -> int:
     report_text = report_path.read_text(encoding="utf-8")
     missing_urls = [u for u in urls_in_historico if u not in report_text]
 
+    REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+    archived_report_path = REPORTS_DIR / f"{run_stamp}_novidades_e_metodos.md"
+    shutil.copy2(report_path, archived_report_path)
+
     now_iso = datetime.now().astimezone().isoformat(timespec="seconds")
     state["last_message_id"] = max_seen_id
     state["last_message_date"] = max_seen_date or messages[-1]["date"]
@@ -447,6 +476,7 @@ def main() -> int:
             "missing_urls_count": len(missing_urls),
             "run_dir": str(run_dir),
             "report_path": str(report_path),
+            "archived_report_path": str(archived_report_path),
         }
     )
     save_json(STATE_FILE, state)
@@ -457,6 +487,7 @@ def main() -> int:
 
     print("\n" + "=" * 68)
     print(f"✅ Relatório gerado: {report_path}")
+    print(f"📁 Arquivado em: {archived_report_path}")
     print(f"🔗 Atalho atualizado: {BASE_DIR / 'ULTIMO_RELATORIO.md'}")
     print(f"🔍 Auditoria URLs: {len(urls_in_historico) - len(missing_urls)}/{len(urls_in_historico)} presentes no relatório.")
     if missing_urls:
@@ -464,6 +495,9 @@ def main() -> int:
         for u in missing_urls:
             print(f"   - {u}")
     print("=" * 68)
+
+    if args.git_push or cfg.get("auto_git_push", False):
+        push_report_to_git(archived_report_path, run_stamp)
 
     notify("Kodu Radar Concluído", f"{len(messages)} msgs processadas. Relatório pronto!")
     if not args.no_open:
