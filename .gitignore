@@ -1,0 +1,21 @@
+# Credenciais e sessões do Telegram (NUNCA versionar)
+.env
+*.session
+*.session-journal
+
+# Configurações e checkpoints locais do usuário
+config.json
+estado.json
+
+# Execuções, históricos, logs e relatórios gerados
+runs/
+ULTIMO_RELATORIO.md
+ultimo_historico.md
+ultima_execucao
+*.log
+
+# Python / temporários
+__pycache__/
+*.py[cod]
+*.tmp
+.venv/

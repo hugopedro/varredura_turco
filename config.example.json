@@ -1,0 +1,11 @@
+{
+  "group_id": -1000000000000,
+  "group_name": "NomeDoGrupoNoTelegram",
+  "prompt_file": "./prompt_para_fazer_a_limpa_turco.md",
+  "telegram_env_file": "./.env",
+  "telegram_session_source": "./kodu_radar.session",
+  "min_text_length": 4,
+  "agy_model": "",
+  "agy_effort": "high",
+  "agy_timeout": "0s"
+}
