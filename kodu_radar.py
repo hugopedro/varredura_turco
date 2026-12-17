@@ -357,6 +357,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--model", type=str, help="Sobrescrever modelo do agy.")
     parser.add_argument("--effort", type=str, help="Sobrescrever esforço do agy (low|medium|high|xhigh|max).")
     parser.add_argument("--git-push", action="store_true", help="Fazer commit e push do relatório arquivado em relatorios/.")
+    parser.add_argument("--publish-site", action="store_true", help="Exportar HTML e publicar no site (hugopedro.tech/radar/).")
+    parser.add_argument("--no-publish-site", action="store_true", help="Não publicar no site nesta execução.")
     parser.add_argument("--no-open", action="store_true", help="Não abrir o relatório automaticamente ao final.")
     return parser.parse_args()
 
@@ -499,9 +501,32 @@ def main() -> int:
     if args.git_push or cfg.get("auto_git_push", False):
         push_report_to_git(archived_report_path, run_stamp)
 
+    open_target = report_path
+    should_publish_site = (args.publish_site or cfg.get("auto_publish_site", False)) and not args.no_publish_site
+    if should_publish_site and cfg.get("site_repo_dir"):
+        try:
+            import publish_site
+
+            site_dir = resolve_path(cfg["site_repo_dir"])
+            subpath = str(cfg.get("site_subpath", "radar"))
+            base_url = str(cfg.get("site_base_url", "https://hugopedro.tech/radar/"))
+            pub = publish_site.publish_all(
+                REPORTS_DIR,
+                site_dir,
+                subpath=subpath,
+                base_url=base_url,
+                do_push=True,
+                label=run_stamp,
+            )
+            print(f"🌐 Relatório HTML publicado ({pub['count']} no painel): {pub['live_url']}")
+            if pub.get("latest_html") and Path(pub["latest_html"]).exists():
+                open_target = Path(pub["latest_html"])
+        except Exception as exc:
+            print(f"⚠️  Erro ao publicar relatório HTML no site: {exc}", file=sys.stderr)
+
     notify("Kodu Radar Concluído", f"{len(messages)} msgs processadas. Relatório pronto!")
     if not args.no_open:
-        open_report(report_path)
+        open_report(open_target)
     return 0
 
 

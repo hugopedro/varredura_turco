@@ -13,10 +13,11 @@ Automação incremental em **1 clique** para coletar mensagens novas de um grupo
 ## 📁 Estrutura do Projeto
 
 - `kodu_radar.py`: coletor incremental Telethon + orquestrador do `agy` + checagem de URLs.
+- `publish_site.py`: exporta todos os relatórios `.md` para páginas HTML estáticas com painel lateral esquerdo e publica automaticamente no repositório do site (`hugopedro.tech/radar/`).
 - `rodar_kodu_radar.sh`: wrapper bash com trava de concorrência (`lockdir`) e modo `--gui` (Ghostty).
 - `prompt_para_fazer_a_limpa_turco.md`: prompt forense com regras anti-alucinação, glossário Turco → PT-BR e estrutura do relatório.
 - `relatorios/`: histórico versionado dos relatórios `.md` gerados (`YYYY-MM-DD_HH-MM-SS_novidades_e_metodos.md`).
-- `config.example.json`: modelo de configuração do grupo, prompt e parâmetros do `agy` (inclui `auto_git_push`).
+- `config.example.json`: modelo de configuração do grupo, prompt, `auto_git_push` e `auto_publish_site`.
 - `estado.example.json`: modelo de checkpoint inicial.
 - `.env.example`: modelo para `TELEGRAM_API_ID` e `TELEGRAM_API_HASH`.
 

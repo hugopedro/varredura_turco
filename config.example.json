@@ -8,5 +8,9 @@
   "agy_model": "",
   "agy_effort": "high",
   "agy_timeout": "0s",
-  "auto_git_push": false
+  "auto_git_push": false,
+  "auto_publish_site": false,
+  "site_repo_dir": "",
+  "site_subpath": "radar",
+  "site_base_url": "https://seu-dominio.tld/radar/"
 }
